@@ -68,7 +68,7 @@ Scripts read `.env.local` via `node --env-file`. There is no test suite; verify 
 
 ### Chat (`app/api/chat/route.ts`)
 
-- Request is `{ messages: [{role, content}], session_id }`. Embed only the latest user message; send the full history to Claude. Retrieved chunks go in the system prompt (`lib/prompt.ts`), not in the messages.
+- Request is `{ messages: [{role, content}], session_id }`. Embed the last three user messages together (earlier ones clipped to 500 characters) so follow-ups retrieve on topic; send the full history to Claude. Retrieved chunks go in the system prompt (`lib/prompt.ts`), not in the messages. The context changes every turn, so the prompt tells the model not to retract earlier answers whose source is no longer in context; keep that rule.
 - Top 5 chunks. Responses aren't streamed.
 - Claude call: model from `GENERATION_MODEL`, `max_tokens: 8000`, `output_config: { effort: "low" }`. Thinking tokens count against `max_tokens`, and thinking blocks can precede text, so join all `text` blocks and never assume `content[0]`. Handle `stop_reason === "refusal"`. `scripts/smoke-claude.mjs` mirrors these parameters; keep it in step. Check current Anthropic docs (or the `claude-api` skill) before changing the call.
 - Do post-response work with `after()` from `next/server`. A bare un-awaited promise can be frozen when the response is sent on Vercel. Writes the admin UI reads back immediately (`sources` upserts and soft-deletes) must be awaited instead, since the page refetches the list as soon as the response arrives.
