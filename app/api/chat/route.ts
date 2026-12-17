@@ -11,6 +11,9 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const TOP_K = 5;
+// User turns (including the latest) embedded together for retrieval.
+const RETRIEVAL_USER_TURNS = 3;
+const PRIOR_TURN_MAX_CHARS = 500;
 
 function json(status: number, body: Record<string, unknown>): Response {
   return new Response(JSON.stringify(body), {
@@ -77,10 +80,21 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   const startTime = Date.now();
 
-  // Embed only the latest user message for retrieval (not the full history)
+  // Embed the latest user message plus the few user turns before it, so a
+  // follow-up like "when is their next season" still retrieves on-topic
+  // chunks. Earlier turns are clipped so the latest message dominates.
+  const retrievalQuery = [
+    ...messages
+      .slice(0, -1)
+      .filter((m) => m.role === "user")
+      .slice(-(RETRIEVAL_USER_TURNS - 1))
+      .map((m) => m.content.slice(0, PRIOR_TURN_MAX_CHARS)),
+    latestUserMessage,
+  ].join("\n");
+
   let queryVector: number[];
   try {
-    queryVector = await embedText(latestUserMessage);
+    queryVector = await embedText(retrievalQuery);
   } catch (err) {
     console.error("Embedding failed:", err);
     return json(502, { error: "Failed to process your message. Please try again." });
