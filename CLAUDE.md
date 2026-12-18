@@ -56,7 +56,7 @@ Scripts read `.env.local` via `node --env-file`. There is no test suite; verify 
 - Delete by ID only: read `chunkIds` from the header, `deleteMany({ ids })` in `production`, then delete the header. Metadata-filter deletes aren't available on serverless Starter indexes. Orphaned chunks remain retrievable by chat.
 - Re-ingesting a source deletes its old chunks and header first, then upserts in batches of 100.
 - Ingest rejects a source whose `chunkIds` JSON is 35,000 characters or more (Pinecone's metadata limit is 40 KB).
-- Chunking is 400 tokens with 50 overlap (`lib/chunk.ts`, `gpt-tokenizer`). Extracted text under 100 characters is rejected (scanned PDFs).
+- Chunking is 400 tokens with 50 overlap (`lib/chunk.ts`, `gpt-tokenizer`). Extracted text under 100 characters is rejected (scanned PDFs). File types are PDF, DOCX, `.txt`, and `.md`; `resolveMimeType()` in `lib/extract.ts` decides by extension first because browsers report Markdown inconsistently.
 - `listPaginated()` is called once with no pagination loop (`sync-sources.mjs`, the documents route fallback). That assumes fewer than 100 sources; add pagination if a corpus outgrows that.
 
 ### Source naming

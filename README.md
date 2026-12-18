@@ -9,7 +9,7 @@ It was built for the [Oregon Youth Soccer Association](https://oregonyouthsoccer
 - **Chat widget** served from its own subdomain and embedded with an `<iframe>`. Multi-turn conversation, answers cite their source documents, and users can rate answers thumbs-up/down with an optional comment.
 - **Answers come only from your documents.** If the documents don't cover a question, the bot says so and points the user to the organization.
 - **Admin page** (`/admin`):
-  - **Documents**: upload PDF or Word (`.docx`) files, add up to 10 web page URLs at a time, refresh a web page, delete a source, and see how often each source has been cited.
+  - **Documents**: upload PDF, Word (`.docx`), plain text (`.txt`), or Markdown (`.md`) files, add up to 10 web page URLs at a time, refresh a web page, delete a source, and see how often each source has been cited.
   - **Query Log**: the 100 most recent questions and answers, filterable by rating, with a 30-day CSV export. Click a row to see the exchange as the user saw it; the trash icon permanently deletes it.
   - **Audit**: who added, updated, or removed each source, with a full CSV export.
 - **Admin sign-in** with a one-time code emailed to addresses on an allowlist. No passwords.
@@ -97,7 +97,7 @@ lib/
   clients.ts     OpenAI, Anthropic, Pinecone clients and index
   embed.ts       embeddings
   chunk.ts       token chunking
-  extract.ts     PDF, DOCX, and HTML text extraction
+  extract.ts     PDF, DOCX, text/Markdown, and HTML text extraction
   ingest-url.ts  URL ingest pipeline
   db.ts          Neon queries
   auth.ts        sign-in codes, sessions, allowlist, requireAdmin()

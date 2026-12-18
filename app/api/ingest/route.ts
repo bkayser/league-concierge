@@ -7,7 +7,7 @@ import { chunkText } from "@/lib/chunk";
 import { getIndex } from "@/lib/clients";
 import { isLoggingEnabled, upsertSource } from "@/lib/db";
 import { embedText } from "@/lib/embed";
-import { extractText, SUPPORTED_MIME_TYPES } from "@/lib/extract";
+import { extractText, PDF_MIME, resolveMimeType } from "@/lib/extract";
 import { formatBytes, normalizeFilename } from "@/lib/format";
 import {
   ensureIndexReady,
@@ -57,11 +57,11 @@ export async function POST(request: NextRequest): Promise<Response> {
   const file = fileEntry;
   const originalFilename = file.name;
   const filename = normalizeFilename(file.name);
-  const mimeType = file.type;
+  const mimeType = resolveMimeType(file.type, file.name);
 
-  if (!SUPPORTED_MIME_TYPES.has(mimeType)) {
+  if (!mimeType) {
     return json(415, {
-      error: `Unsupported file type: "${mimeType}". Please upload a PDF or .docx file.`,
+      error: `Unsupported file type: "${file.type || file.name}". Please upload a PDF, Word (.docx), text (.txt), or Markdown (.md) file.`,
     });
   }
 
@@ -80,7 +80,9 @@ export async function POST(request: NextRequest): Promise<Response> {
   if (rawText.trim().length < 100) {
     return json(422, {
       error:
-        "This PDF appears to be a scanned image and cannot be read. Please upload a text-based PDF.",
+        mimeType === PDF_MIME
+          ? "This PDF appears to be a scanned image and cannot be read. Please upload a text-based PDF."
+          : "This file has too little text to be useful. Please upload a document with at least a few sentences.",
     });
   }
 
