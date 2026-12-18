@@ -717,21 +717,25 @@ export default function AdminPage() {
         <>
         {/* Upload document section */}
         <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-          <h2 className="text-base font-semibold text-gray-900 mb-4">
+          <h2 className="text-base font-semibold text-gray-900">
             Upload Document
           </h2>
+          <p className="text-sm text-gray-500 mt-0.5 mb-4">
+            Upload a PDF, Word (.docx), plain text (.txt), or Markdown (.md)
+            file of up to 4 MB. Only the text is read: pictures, charts, and
+            scanned pages are ignored, so anything shown only in an image
+            can&rsquo;t be used in answers. Uploading a file with the same name
+            as an existing document replaces it.
+          </p>
           <form onSubmit={handleUpload} className="space-y-3">
             <div>
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".pdf,.docx"
+                accept=".pdf,.docx,.txt,.md,.markdown"
                 onChange={handleFileChange}
                 className="block w-full text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-green-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-green-700 hover:file:bg-green-100 cursor-pointer"
               />
-              <p className="mt-1 text-xs text-gray-400">
-                Accepted formats: PDF, DOCX &middot; Max size: 4 MB
-              </p>
             </div>
 
             {fileError && <p className="text-sm text-red-600">{fileError}</p>}
@@ -766,8 +770,21 @@ export default function AdminPage() {
                 Add Web Pages
               </h2>
               <p className="text-sm text-gray-500 mt-0.5">
-                Paste up to {MAX_URLS_PER_BATCH} public URLs (one per line) to
-                index their text content.
+                Add up to {MAX_URLS_PER_BATCH} public web pages at a time. Only
+                the text of each page you list is read: images, pages behind a
+                login, and pages it links to are not included.
+              </p>
+              <p className="text-sm text-gray-500 mt-1">
+                Pages are not checked for changes. When a page&rsquo;s content
+                changes, click its Refresh button{" "}
+                <ArrowClockwise
+                  size={14}
+                  weight="bold"
+                  className="inline align-text-bottom text-blue-500"
+                  aria-hidden="true"
+                />{" "}
+                in the list below to fetch it again; until then, answers use the
+                old content.
               </p>
             </span>
             <CaretDown
@@ -802,8 +819,7 @@ export default function AdminPage() {
                   className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-mono text-gray-900 placeholder-gray-400 focus:border-green-600 focus:outline-none focus:ring-1 focus:ring-green-600"
                 />
                 <p className="text-xs text-gray-400">
-                  Up to {MAX_URLS_PER_BATCH} URLs, one per line. Each is
-                  fetched, parsed, and indexed in sequence.
+                  One URL per line. Each is fetched and indexed in turn.
                 </p>
 
                 {urlError && (
